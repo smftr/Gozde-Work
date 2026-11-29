@@ -1,0 +1,6 @@
+{
+  "build": 39,
+  "version": "1.0.38",
+  "notes": "Örnek güncelleme kaydı. Gerçek APK yayımlanmadan release.json olarak kullanmayın.",
+  "url": "https://example.com/gozde-1.0.38.apk"
+}
