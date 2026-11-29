@@ -1,19 +1,21 @@
 # Gözde İş Yeri Yönetimi — Android güncelleme kanalı
 
-Bu depo Android uygulamasının **sürüm bildirimleri** için hazırlanmıştır.
+## Aktif sürüm kontrol bağlantısı
+https://raw.githubusercontent.com/smftr/Gozde-Work/main/release.json
 
-## Sabit güncelleme adresi
-`https://raw.githubusercontent.com/smftr/Gozde-Work/main/release.json`
+Bu bağlantı Android uygulamasının sürüm kontrolü içindir. Şu anda `release.json` yalnızca mevcut 1.0.39+40 sürümünü bildiriyor: **yeni bir APK henüz yayımlanmadı**. Sahte güncelleme bildirimi gönderilmez.
 
-**Önemli:** Depo şu anda **private**. Kimlik doğrulamasız Android uygulaması özel depodaki raw dosyayı okuyamaz. Bildirimlerin çalışabilmesi için ya bu depoyu public yapmak ya da yalnızca güncelleme manifestini ve APK'yı yayımlayan ayrı bir herkese açık depo/HTTPS adresi kullanmak gerekir. Gizli kaynak kodlarını ve müşteri bilgilerini herkese açık yapmayın.
+## Güvenlik uyarısı
+Bu GitHub deposu **PUBLIC** durumundadır. Müşteri kayıtlarını, gerçek yedekleri, giriş bilgilerini, signing keystore/parolasını veya özel tutulacak kaynak kodunu bu depoya yüklemeyin. Kaynak geliştirmelerini ayrı bir PRIVATE depoda yönetin veya bu depoyu private yapmadan otomatik yükleme betiğini kullanmayın.
 
-## Yayın adımları
-1. Flutter ile Android APK'yı derleyin; cihazda kurulum ve uygulama verilerinin korunmasını test edin.
-2. APK'yı GitHub Releases üzerinden gerçek bir HTTPS indirme bağlantısına yayımlayın. Release dosyaları erişilebilir olmalıdır.
-3. `release.example.json` dosyasını esas alarak `release.json` oluşturun veya güncelleyin. `build` sayısı **kurulu uygulamanın build numarasından büyük** olmalı; `url` gerçek, indirilebilir bir APK'ya gitmelidir.
-4. Android'de uygulamayı açın; **Android güncellemeleri → Şimdi kontrol et** ile denetleyin. Bildirimler uygulama açıkken veya yeniden açılınca görünür; uygulama kapalıyken anlık push bildirimi henüz yoktur.
+## Nasıl güncelleme yayımlanır?
+1. Flutter Android uygulamasını derleyin ve aynı signing key, applicationId ve yükselen versionCode ile imzalayın.
+2. Gerçek Android cihazda mevcut kurulumun üzerine yükleme ve veri koruma testleri yapın.
+3. GitHub **Releases** bölümünden APK'yı yayımlayın.
+4. `release.json` içindeki `build` (APK versionCode ile aynı), `version`, `notes` ve gerçek APK indirme `url` alanlarını güncelleyin. Yalnızca APK herkese açık ve kurulabilir olduktan sonra yükseltin.
+5. Önceki uygulama sürümünde Android Güncellemeleri → Kaydet ve kontrol et adımını uygulayın.
 
-ChatGPT sohbetinde yeni ZIP oluşturmak tek başına otomatik bildirim başlatmaz. İlgili sürümün APK'sı ve release.json ayrıca yayımlanmalıdır.
+`release.example.json` yalnızca örnektir. Güncelleme bildirimi uygulama açıkken kontrol yoluyla gelir. **Kapalı uygulamaya push bildirim gönderilmez.**
 
-## Güvenlik
-Yönetici kullanıcıları, firma/kayıt verileri, özel anahtarlar veya yedekleri bu depoya koymayın. Otomatik APK kurulumuna izin verilmez: kullanıcı onayıyla indirme bağlantısı açılır.
+## GitHub Actions
+`.github/workflows/android-build.yml` bir build iş akışıdır. Flutter projesinin `gozde/` altında bulunması gerekir. APK build artifact kendi başına herkese açık bir güncelleme indirme bağlantısı değildir. GitHub Actions iş akışının var olması bir Android APK'nın başarıyla derlendiğini kanıtlamaz.
