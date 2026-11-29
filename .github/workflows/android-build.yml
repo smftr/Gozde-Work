@@ -1,4 +1,4 @@
-name: Android APK build
+name: Android TEST APK (not a published update)
 
 on:
   workflow_dispatch:
@@ -12,42 +12,37 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  debug-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
-    defaults:
-      run:
-        working-directory: gozde
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Check Flutter source presence
+        run: |
+          test -f gozde/pubspec.yaml || { echo "::error::gozde/pubspec.yaml missing: upload the source to a PRIVATE repository; do not publish confidential source or keys."; exit 1; }
+          test -f gozde/lib/main.dart || { echo "::error::Missing Flutter entrypoint"; exit 1; }
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Prepare Android platform
-        run: |
-          flutter create --platforms=android .
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('android/app/src/main/AndroidManifest.xml')
-          content=p.read_text()
-          if 'android.permission.INTERNET' not in content:
-              content=content.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1) if 'xmlns:tools=' not in content else content
-              content=content.replace('>', '>\n    <uses-permission android:name="android.permission.INTERNET" />',1)
-              p.write_text(content)
-          PY
-      - name: Resolve dependencies
+      - name: Create Android build files
+        working-directory: gozde
+        run: flutter create --platforms=android .
+      - name: Restore packages
+        working-directory: gozde
         run: flutter pub get
-      - name: Analyze code
+      - name: Analyze
+        working-directory: gozde
         run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
-      - name: Build Android APK
-        run: flutter build apk --release
-      - name: Upload APK build artifact
+      - name: Build DEBUG test APK (never a release)
+        working-directory: gozde
+        run: flutter build apk --debug
+      - name: Upload DEBUG APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gozde-android-apk
-          path: gozde/build/app/outputs/flutter-apk/*.apk
+          name: gozde-debug-test-apk-NOT-FOR-UPDATES
+          path: gozde/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
 
-# A successful job builds an APK artifact. It does not publish a public APK,
-# release.json, or push notification. Configure a public distribution channel separately.
+# Do NOT publish this artifact or its debug signature as an update.
+# The public release feed must only be advanced after locally tested, signed release APK.
